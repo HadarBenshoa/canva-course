@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>קנבה מההתחלה</title><link rel="stylesheet" href="style.css"></head>
+<body><header class="top"><b>קנבה מההתחלה</b></header><main>
+<h1>לומדים קנבה, צעד אחרי צעד</h1>
+<p>קורס למי שמעולם לא פתח קנבה. כל הקורס בנוי לגרסה החינמית, ובכל שיעור נגיד מה בחינם ומה מוגבל.</p>
+<ol class="lessons" id="list"></ol>
+<p class="note">הקורס אינו מטעם חברת Canva.</p></main>
+<script>
+const all=[["היכרות עם קנבה","נכנסים, מכירים את המסך ופותחים עיצוב ראשון","לזהות את הכתר"],["תבנית מוכנה","מכינים ברכת יום הולדת","איך מוצאים תבניות בלי כתר"],["טקסט","מכינים שלט לדלת","גופנים חינמיים בעברית"],["תמונות","מכינים כרטיס עם תמונה שלכם","העלאת תמונות ומקום האחסון"],["ציורים, צבעים ורקע","מכינים הזמנה לאירוע","אלמנטים חינמיים מול אלמנטים עם כתר"],["סידור הדף","מכינים מודעה מסודרת","כלי הסידור"],["כמה עמודים","מכינים מצגת קצרה","מצגות בגרסה החינמית"],["הורדה, שיתוף והדפסה","שומרים את מה שיצרנו למחשב","הורדה בלי סימני מים"]];
+let s={};try{s=JSON.parse(localStorage.getItem('canvaCourse.v1'))||{}}catch{}
+document.getElementById('list').innerHTML=all.map(([t,d,f],i)=>{const m=s['lesson-0'+(i+1)];return `<li><span class="num">${i+1}</span><span><b>${t}</b><small>${d}</small><small>חינם או בתשלום: ${f}</small></span>${i>7?'<span class="soon note">בקרוב</span>':`<a class="btn main" href="lesson-0${i+1}.html">${m&&m.done?'✓ חזרה לשיעור':m&&m.at?'המשך':'התחלה'}</a>`}</li>`}).join('');
+</script></body></html>

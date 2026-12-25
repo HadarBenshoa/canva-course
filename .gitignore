@@ -1,0 +1,5 @@
+# Build tools and working notes stay local
+tools/
+samples/
+.claude/
+CLAUDE.md
