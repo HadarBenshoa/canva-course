@@ -31,7 +31,7 @@ function show(n, focus = true) {
   const play = s.audio ? '<button class="btn play" id="play">▶ השמעה</button>' : '';
   const head = `<h1 tabindex="-1">${s.title}</h1>${n ? '' : `<p>${L.goal}</p>`}${play}`;
   main.innerHTML = `<p class="count">מסך ${n + 1} מתוך ${screens.length}</p><div class="bar"><i style="width:${(n + 1) / screens.length * 100}%"></i></div>` +
-    (s.type === 'step' ? `<div class="step"><div class="text">${head}${body.step(s)}</div>${shot(s)}</div>` : `<div class="step plain"><div class="text">${head}${body[s.type](s)}</div></div>`) + '<footer class="credit">פותח על ידי הדר בן שוע, למידה במרחב הדיגיטלי</footer>';
+    (s.type === 'step' ? `<div class="step"><div class="text">${head}${body.step(s)}</div>${shot(s)}</div>` : `<div class="step plain"><div class="text">${head}${body[s.type](s)}</div></div>`) + (L.number === 8 && n === screens.length - 1 ? '<footer class="credit">פותח על ידי הדר בן שוע, למידה במרחב הדיגיטלי</footer>' : '');
   $('#prev').disabled = !n; $('#next').hidden = n === screens.length - 1;
   if (s.audio) audio.src = `audio/${id}/${s.audio}.mp3`;
   scrollTo(0, 0); if (focus) $('h1').focus({ preventScroll: true });
@@ -54,7 +54,7 @@ main.addEventListener('click', e => {
   if (ok) { f.dataset.ok = 1; f.querySelectorAll('.opt').forEach(b => b.disabled = true); }
   if (main.querySelectorAll('[data-ok]').length === L.quiz.length) {
     mine.done = true; save();
-    $('#end').innerHTML = '<h2>כל הכבוד, סיימתם את השיעור!</h2><p>' + L.done + '</p><a class="btn main" href="index.html">חזרה לתפריט הקורס</a>';
+    $('#end').innerHTML = '<h2>כל הכבוד, סיימתם את השיעור!</h2><p>' + L.done + '</p><a class="btn main" href="lessons.html">חזרה לתפריט הקורס</a>';
   }
 });
 main.addEventListener('change', e => { if (e.target.dataset.t) { mine.tasks[e.target.dataset.t] = e.target.checked; save(); } });
