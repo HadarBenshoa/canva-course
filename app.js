@@ -81,7 +81,7 @@ const middle = () => [(pan.scrollLeft + pan.clientWidth / 2 - held.offsetLeft) /
 function look(fig, i) {
   opener = document.activeElement; held = fig.querySelector('.frame');
   home = document.createElement('div'); home.style.height = held.offsetHeight + 'px';
-  held.replaceWith(home); run = fig.querySelector('[data-run]'); if (run) box.querySelector('.tools').append(run);
+  held.replaceWith(home); run = fig.querySelector('.run'); if (run) box.querySelector('.tools').append(run);
   box.showModal(); pan.append(held);
   const m = i === undefined ? null : screens[at].marks[i]; if (!m) return size(0);
   const s = screens[at], w = s.w, k = Math.max(2, Math.min(pan.clientWidth * .6 / m.w, pan.clientHeight * .6 / m.h, 4)), vw = pan.clientWidth / k / 2, vh = pan.clientHeight / k / 2;
@@ -95,7 +95,7 @@ box.addEventListener('click', e => {
 });
 addEventListener('resize', () => { if (held) size(width, ...middle()); });
 let grab = null;
-pan.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && e.target !== pan) { grab = [e.clientX + pan.scrollLeft, e.clientY + pan.scrollTop]; pan.setPointerCapture(e.pointerId); e.preventDefault(); pan.focus(); } });
+pan.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && e.target !== pan && !e.target.closest('.zones')) { grab = [e.clientX + pan.scrollLeft, e.clientY + pan.scrollTop]; pan.setPointerCapture(e.pointerId); e.preventDefault(); pan.focus(); } });
 pan.addEventListener('pointermove', e => { if (grab) { pan.scrollLeft = grab[0] - e.clientX; pan.scrollTop = grab[1] - e.clientY; } });
 ['pointerup', 'pointercancel'].forEach(t => pan.addEventListener(t, () => { grab = null; }));
 
