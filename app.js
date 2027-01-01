@@ -9,9 +9,10 @@ const screens = [{ type: 'intro', ...L.intro, audio: '00' },
   { type: 'quiz', title: 'בודקים מה זכרנו' }];
 const NAMES = ['היכרות עם קנבה', 'ברכת יום הולדת מתבנית', 'טקסט: שלט לדלת', 'תמונות: כרטיס עם תמונה שלכם', 'ציורים, צבעים ורקע: הזמנה לאירוע', 'סידור הדף: מודעה מסודרת', 'כמה עמודים: מצגת קצרה', 'הורדה, שיתוף והדפסה'];
 const page = n => `lesson-0${n}.html`, nextName = NAMES[L.number];
-const onward = nextName ? `<a class="btn main" href="${page(L.number + 1)}">מעבר לשיעור הבא: ${nextName}</a>` : '<a class="btn main" href="lessons.html">חזרה לכל השיעורים</a>';
+const onward = nextName ? `<a class="btn main" href="${page(L.number + 1)}">מעבר לשיעור הבא: ${nextName}</a>` : '<a class="btn main" href="certificate.html">לתעודת הסיום</a>';
 const $ = s => document.querySelector(s), main = $('main'), audio = new Audio();
-let at = Math.min(mine.at, screens.length - 1);
+let at = location.hash === '#quiz' ? screens.length - 1 : Math.min(mine.at, screens.length - 1);
+const SCORES = 'canvaCourse.scores', IDS = NAMES.map((_, i) => i + 1);
 const GLASS = '<svg class="glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>';
 const li = a => a.map(t => `<li>${t}</li>`).join('');
 const pct = (v, t) => (v / t * 100).toFixed(2) + '%';
@@ -50,15 +51,18 @@ main.addEventListener('click', e => {
   if (e.target.closest('.zoom')) return look(e.target.closest('.shot'));
   const obj = e.target.closest('.obj'); if (obj) return look(obj.closest('.shot'), +obj.dataset.obj);
   if (e.target.closest('.shot .frame:not(.demo)')) return look(e.target.closest('.shot'));
+  if (e.target.id === 'redo') return show(at);
   const o = e.target.closest('.opt'); if (!o) return;
   const f = o.closest('fieldset'), q = L.quiz[f.dataset.q], ok = +o.dataset.o === q.a;
   f.querySelectorAll('.opt').forEach(b => b.classList.remove('no'));
   o.classList.add(ok ? 'ok' : 'no');
   f.querySelector('.fb').innerHTML = ok ? `<b>נכון!</b> ${q.why}` : '<b>עוד לא.</b> נסו תשובה אחרת.';
+  f.dataset.tries = +(f.dataset.tries || 0) + 1;
   if (ok) { f.dataset.ok = 1; f.querySelectorAll('.opt').forEach(b => b.disabled = true); }
   if (main.querySelectorAll('[data-ok]').length === L.quiz.length) {
     mine.done = true; save();
-    $('#end').innerHTML = '<h2>כל הכבוד, סיימתם את השיעור!</h2><p>' + L.done + '</p>' + onward;
+    const now = CERT.percent([...main.querySelectorAll('[data-ok]')].map(x => CERT.points(+x.dataset.tries))), best = CERT.put(SCORES, IDS, L.number, now);
+    $('#end').innerHTML = '<h2>כל הכבוד, סיימתם את השיעור!</h2><p>' + L.done + '</p>' + `<p><b>הציון בשאלות: ${now}.</b> ${now < CERT.PASS ? 'אפשר לענות שוב מיד, כמה פעמים שתרצו.' : 'הציון נשמר לתעודת הסיום.'}${best > now ? ` לתעודה נחשב הציון הגבוה שלכם, ${best}.` : ''}</p>${now < CERT.PASS ? '<p><button class="btn" id="redo">לענות שוב על השאלות</button></p>' : ''}` + onward;
   }
 });
 main.addEventListener('change', e => { if (e.target.dataset.t) { mine.tasks[e.target.dataset.t] = e.target.checked; save(); } });
@@ -101,7 +105,7 @@ pan.addEventListener('pointermove', e => { if (grab) { pan.scrollLeft = grab[0] 
 
 const menu = $('dialog');
 $('#next').insertAdjacentHTML('afterend', onward.replace('<a ', '<a id="onward" hidden '));
-$('#screens').insertAdjacentHTML('afterend', '<h2>כל השיעורים</h2><p>אפשר לפתוח כל שיעור, גם בלי לסיים את הקודם.</p><div id="all"></div>');
+$('#screens').insertAdjacentHTML('afterend', '<h2>כל השיעורים</h2><p>אפשר לפתוח כל שיעור, גם בלי לסיים את הקודם.</p><div id="all"></div><p><a class="btn" href="certificate.html">תעודת סיום</a></p>');
 $('#menu').onclick = () => {
   $('#screens').innerHTML = screens.map((s, i) => `<button class="opt" data-go="${i}" ${i === at ? 'aria-current="true"' : ''}>${i + 1}. ${s.title}</button>`).join('');
   $('#all').innerHTML = NAMES.map((t, i) => { const m = store['lesson-0' + (i + 1)]; return `<a class="opt" href="${page(i + 1)}" ${i + 1 === L.number ? 'aria-current="page"' : ''}>${i + 1}. ${t}${m && m.done ? ' <small>✓ הושלם</small>' : ''}</a>`; }).join('');
